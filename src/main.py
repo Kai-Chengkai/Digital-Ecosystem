@@ -69,6 +69,10 @@ class World:
 def main():
     signal = Signal()
     world = World()
+    for keymap in plt.rcParams:
+        if keymap.startswith("keymap."):
+            plt.rcParams[keymap] = [key for key in plt.rcParams[keymap]
+                                    if key.lower() not in ["r", "a", "up", "down", " ", "space"]]
     plt.ion()
     fig, ax = plt.subplots(figsize=(8, 8), facecolor='#101c17')
     fig.subplots_adjust(left=0.12, right=0.88, bottom=0.24, top=0.83)
@@ -95,11 +99,39 @@ def main():
     stats = fig.text(0.12, 0.095, '', color='#e1eee3', fontsize=12)
     rule_text = fig.text(0.12, 0.055, '', color='#a3c4ad', fontsize=11)
     generation = 0
+    strength = 0.5
+    manual = False
+    paused = False
+    fig.text(0.12, 0.022, 'UP/DOWN: resources   SPACE: pause   R: reset   A: auto',
+             color='#a3c4ad', fontsize=9)
+
+    def on_key(event):
+        nonlocal strength, manual, paused, world, generation
+        key = (event.key or '').lower().replace('shift+', '')
+        if key == 'up':
+            manual = True
+            strength = min(1, round(strength + 0.1, 2))
+        elif key == 'down':
+            manual = True
+            strength = max(0, round(strength - 0.1, 2))
+        elif key in [' ', 'space']:
+            paused = not paused
+        elif key == 'r':
+            world = World()
+            generation = 0
+            paused = True
+        elif key == 'a':
+            manual = False
+            strength = signal.read()
+
+    fig.canvas.mpl_connect('key_press_event', on_key)
 
     while plt.fignum_exists(fig.number):
-        strength = signal.read()
-        world.update(strength)
-        generation += 1
+        if not paused:
+            if not manual:
+                strength = signal.read()
+            world.update(strength)
+            generation += 1
         image.set_data(world.grid)
         alive = world.population()
         density = 100 * alive / (world.size * world.size)
@@ -119,7 +151,9 @@ def main():
         bar.set_width(strength)
         resource.set_text(f'RESOURCE LEVEL   {strength:.0%}  |  {mode}')
         stats.set_text(f'GEN {generation:03d}     LIVING CELLS {alive}     {density:.1f}%')
-        rule_text.set_text(f'ACTIVE RULE   {rule}   |   Simulated environment')
+        input_mode = 'Manual' if manual else 'Auto'
+        status = 'Paused' if paused else 'Running'
+        rule_text.set_text(f'ACTIVE RULE   {rule}   |   {input_mode}   |   {status}')
         plt.pause(0.15)
 
 

@@ -1,7 +1,7 @@
 # Living Pulse: A Digital Ecosystem
 
 ## Introduction
-Living Pulse is a simple digital ecosystem made with Python. I use a simulated signal to represent environmental resources. The signal changes the growth rules of cells in a 40 by 40 grid. I want to explore how simple rules and changing resources can create different patterns.
+Living Pulse is a simple digital ecosystem made with Python. I use a simulated signal to represent environmental resources. The signal changes the growth rules of cells in a 40 by 40 grid. I want to explore how simple rules and changing resources can create different patterns. Users can also change the resource level with the keyboard and observe how the cells respond.
 
 ## Background
 My project is based on Conway's Game of Life, which was introduced in 1970. It uses simple rules to decide if a cell lives or dies. These simple rules can create many different and unexpected patterns (Gardner, 1970).
@@ -28,6 +28,7 @@ Matplotlib is used to show the results.
 graph TD
  A[Simulated sensor] --> B[Moving average]
  B --> C[Rule selection]
+ F[Keyboard input] --> C
  C --> D[World class]
  D --> E[Matplotlib display]
 ```
@@ -149,6 +150,30 @@ between environmental resources and cell behaviour
 easier to see.
 
 
+### Keyboard interaction
+
+The program starts in automatic mode. I added keyboard controls so users can change the resource level directly.
+
+| Key | Function |
+|---|---|
+| Up arrow | Increase resources by 10 percentage points |
+| Down arrow | Decrease resources by 10 percentage points |
+| Space | Pause or continue |
+| R | Reset the grid |
+| A | Return to automatic mode |
+
+When the user presses the up or down arrow, the program switches to manual mode. The resource level stays between 0 and 1.
+
+I use `mpl_connect()` to receive keyboard input.
+
+```python
+fig.canvas.mpl_connect('key_press_event', on_key)
+```
+
+The interface shows whether the program is in automatic or manual mode. It also shows whether the program is running or paused.
+
+This allows users to change the environment and observe how the cells respond.
+
 ## Results
 
 I ran the program and recorded three different
@@ -191,13 +216,15 @@ The program successfully changed the cell
 colours, resource bar and birth rules based
 on the input signal.
 
+### Interaction test
+I tested the keyboard controls. I could increase and decrease the resource level, pause the program, reset the grid and return to automatic mode.
+
+The birth rules and cell colours changed when the resource level crossed the threshold of 0.5.
 
 ### Video
-
-[Watch the Living Pulse demo](https://youtu.be/0VjKOaZgRS0)
+[Watch the Living Pulse demo](https://youtu.be/QKXFP_kxY2I)
 
 ## Reflection
-
 Before this project, I was not very familiar with Python. I had some problems with file paths and indentation. With help, I learned how to solve these problems.
 
 The first version of my project had a white background. I changed it to dark green because I wanted it to look more like a living environment. I also added a resource bar to show the signal changes.
